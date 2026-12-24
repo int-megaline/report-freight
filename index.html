@@ -403,12 +403,12 @@ footer.page-foot{
   <div class="chart-grid">
     <div class="chart-card">
       <h3>연도 · 선박별 청구금액 구성</h3>
-      <p class="desc">단위: 억원 (고정 + 연료비 + 운항비 스택) | 총 · 메가트러스트 · 메가패션 순</p>
+      <p class="desc">단위: 억원 (고정 + 연료비 + 운항비 스택) | 막대 위 = 합계 · 2026년은 전년 대비 증감률 표기</p>
       <div class="chart-box"><canvas id="chartCharterStack"></canvas></div>
     </div>
     <div class="chart-card">
       <h3>연도 · 선박별 항차 수</h3>
-      <p class="desc">괄호는 재입항 항차 수임</p>
+      <p class="desc">막대 위 = 항차·재입항 수 · 2026년은 전년 대비 항차 증감 표기</p>
       <div class="chart-box"><canvas id="chartCharterVoy"></canvas></div>
     </div>
   </div>
@@ -454,7 +454,7 @@ footer.page-foot{
   <div class="chart-grid single">
     <div class="chart-card">
       <h3>연도별 총 절감액 · 성과금 구성</h3>
-      <p class="desc">단위: 백만원 (메가트러스트 절감액 + 메가패션 성과금 스택)</p>
+      <p class="desc">단위: 백만원 (메가트러스트 절감액 + 메가패션 성과금 스택) | 막대 끝 = 합계·전년 대비</p>
       <div class="chart-box" style="height:240px;"><canvas id="chartTotalSavings"></canvas></div>
     </div>
   </div>
@@ -471,8 +471,8 @@ footer.page-foot{
       <div class="chart-box"><canvas id="chartMtVolume"></canvas></div>
     </div>
     <div class="chart-card">
-      <h3>2026년 월별 절감액 추이</h3>
-      <p class="desc">단위: 백만원</p>
+      <h3>2026년 월별 절감액 + 누적 추이</h3>
+      <p class="desc">막대 = 월 절감액(백만원, 음수 분홍) · 선 = 누적(우축, 억원) · 점선 = 2025 연간 합계 기준선</p>
       <div class="chart-box"><canvas id="chartMtAmount"></canvas></div>
     </div>
   </div>
@@ -494,9 +494,9 @@ footer.page-foot{
   <div class="notice-box" id="mepaNotice"></div>
   <div class="chart-grid single">
     <div class="chart-card">
-      <h3>2026년 확정 성과금 vs 당초 예상</h3>
+      <h3>2026년 성과금 워터폴 — 당초 예상 → 제외 → 확정</h3>
       <p class="desc">단위: 백만원 (항차 기준)</p>
-      <div class="chart-box" style="height:240px;"><canvas id="chartMepa"></canvas></div>
+      <div class="chart-box" style="height:300px;"><canvas id="chartMepa"></canvas></div>
     </div>
   </div>
   <p class="legend-note">참고: 메가패션 유류 성과금 상세 자료는 'MEGA PASSION 유류 소모량 분석 - 2026 R03' 또는 <a href="https://int-megaline.github.io/report-foc-mepa/" target="_blank" rel="noopener">상세 대시보드</a>에서 확인 가능함</p>
@@ -652,6 +652,7 @@ function chartColors(){
     pink: cssVar('--pink'), pinkFill: cssVar('--pink-fill'),
     amber: cssVar('--amber'),
     grid: cssVar('--grid'), text: cssVar('--text-dim'),
+    strong: cssVar('--text'), faint: cssVar('--text-faint'),
   };
 }
 Chart.defaults.font.family = "-apple-system,Pretendard,'Malgun Gothic','Segoe UI',sans-serif";
@@ -665,6 +666,17 @@ function makeChart(id, config){
   charts[id] = new Chart(ctx, config);
 }
 const NO_ROTATE = { maxRotation:0, minRotation:0, autoSkip:true };
+/* ===== 시안 B(인사이트 주석형) 공용 헬퍼 ===== */
+const ANNO_FONT = (w,sz)=> `${w} ${Math.round((sz||11)*(Chart.defaults.font.size/11))}px -apple-system,Pretendard,'Malgun Gothic','Segoe UI',sans-serif`;
+function annoPlugin(id, draw){ return { id, afterDatasetsDraw(ch){ const ctx = ch.ctx; ctx.save(); draw(ch, ctx); ctx.restore(); } }; }
+function wrapTick(value){ const l = this.getLabelForValue(value); return (this.chart.width < 560 && l.length > 3) ? [l.slice(0,2), l.slice(2)] : l; }
+function deltaText(cur, prev){ const p = (cur-prev)/Math.abs(prev)*100; return { up: p>=0, txt: (p>=0?'▲ +':'▼ ')+p.toFixed(1)+'%' }; }
+function hatchPattern(color){ const cv=document.createElement('canvas'); cv.width=cv.height=8; const x=cv.getContext('2d'); x.strokeStyle=color; x.lineWidth=2; x.beginPath(); x.moveTo(0,8); x.lineTo(8,0); x.stroke(); return x.createPattern(cv,'repeat'); }
+function refLine(ch, ctx, axisId, value, color, label){
+  const sc = ch.scales[axisId], a = ch.chartArea; if(!sc) return; const y = sc.getPixelForValue(value);
+  ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(a.left, y); ctx.lineTo(a.right, y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = ANNO_FONT(600,11); const w = ctx.measureText(label).width; ctx.fillStyle = cssVar('--card'); ctx.fillRect(a.left+2, y-17, w+6, 14); ctx.fillStyle = color; ctx.textAlign='left'; ctx.textBaseline='bottom'; ctx.fillText(label, a.left+5, y-4);
+}
 /* outlined bar style: pale fill + solid border, matching the reference dashboard's bar look */
 function barDS(label, data, color, fill, extra){
   return Object.assign({label, data, backgroundColor: fill, borderColor: color, borderWidth:1.5, borderRadius:3, borderSkipped:false}, extra||{});
@@ -882,13 +894,25 @@ function buildVesselCharts(){
       }
     });
   });
-  const stackOpts = baseOptions({ layout:{padding:{top:22}}, scales: baseScales({ x:{ stacked:true, grid:{display:false}, ticks:Object.assign({color:c.text},NO_ROTATE,{autoSkip:false,font:{weight:'600'}}) }, y:{ stacked:true, ticks:{color:c.text, callback:(v)=>v+'억'} } }) });
+  const stackOpts = baseOptions({ layout:{padding:{top:22}}, scales: baseScales({ x:{ stacked:true, grid:{display:false}, ticks:Object.assign({color:c.text},NO_ROTATE,{autoSkip:false,font:{weight:'600'},callback:wrapTick}) }, y:{ stacked:true, grace:'22%', ticks:{color:c.text, callback:(v)=>v+'억'} } }) });
+  const totals = fixed.map((v,i)=> v + fuel[i] + opex[i]);
+  const nV = vessels.length;
+  stackOpts.layout.padding.right = 10;
   stackOpts.plugins.tooltip.callbacks = {
     footer: (items) => { const sum = items.reduce((s,it)=>s+it.parsed.y, 0); return '합계: ' + sum.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1}) + '억'; }
   };
   makeChart("chartCharterStack", {
     type:'bar',
-    plugins:[yearGroupPlugin(years, vessels.length)],
+    plugins:[yearGroupPlugin(years, vessels.length), annoPlugin('stackTotals', (ch, ctx)=>{
+      const top = ch.getDatasetMeta(2).data;
+      top.forEach((el,i)=>{
+        const y = Math.min(el.y, el.base); const hasDelta = i >= nV;
+        ctx.textAlign='center'; ctx.textBaseline='bottom';
+        ctx.fillStyle = c.strong; ctx.font = ANNO_FONT(700, ch.width<560?10:11);
+        ctx.fillText(totals[i].toFixed(1)+'억', el.x, y - (hasDelta?17:4));
+        if(hasDelta){ const d = deltaText(totals[i], totals[i-nV]); if(ch.width < 560) d.txt = d.txt.replace(' ',''); ctx.font = ANNO_FONT(600, ch.width<560?9.5:10.5); ctx.fillStyle = d.up ? c.green : c.pink; ctx.fillText(d.txt, el.x, y-4); }
+      });
+    })],
     data:{ labels, datasets:[
       barDS('고정', fixed, c.blue, c.blueFill, {stack:'s'}),
       barDS('연료비', fuel, c.green, c.greenFill, {stack:'s'}),
@@ -912,12 +936,21 @@ function buildVesselCharts(){
   });
   makeChart("chartCharterVoy", {
     type:'bar',
-    plugins:[yearGroupPlugin(years, vessels.length)],
+    plugins:[yearGroupPlugin(years, vessels.length), annoPlugin('voyLabels', (ch, ctx)=>{
+      const nV = vessels.length;
+      [0,1].forEach(di=>{ ch.getDatasetMeta(di).data.forEach((el,i)=>{
+        const v = di===0 ? voy[i] : reentry[i]; ctx.textAlign='center'; ctx.textBaseline='bottom';
+        ctx.fillStyle = c.strong; ctx.font = ANNO_FONT(600,10.5); ctx.fillText(v, el.x, el.y-3);
+      }); });
+      ch.getDatasetMeta(0).data.forEach((el,i)=>{ if(i<nV) return; const d = voy[i]-voy[i-nV];
+        const x = (el.x + ch.getDatasetMeta(1).data[i].x)/2; ctx.font = ANNO_FONT(600,10.5); ctx.fillStyle = d>=0 ? c.green : c.pink; ctx.textAlign='center'; ctx.textBaseline='bottom';
+        ctx.fillText('항차 '+(d>=0?'▲ +':'▼ ')+Math.abs(d), x, Math.min(el.y, ch.getDatasetMeta(1).data[i].y) - 17); });
+    })],
     data:{ labels: voyLabels, datasets:[
       barDS('항차 수', voy, c.blue, c.blueFill),
       barDS('재입항', reentry, c.pink, c.pinkFill),
     ]},
-    options: baseOptions({ layout:{padding:{top:22}}, scales: baseScales({ x:{ grid:{display:false}, ticks:Object.assign({color:c.text},NO_ROTATE,{autoSkip:false,font:{weight:'600'}}) } }) })
+    options: baseOptions({ layout:{padding:{top:22}}, scales: baseScales({ x:{ grid:{display:false}, ticks:Object.assign({color:c.text},NO_ROTATE,{autoSkip:false,font:{weight:'600'},callback:wrapTick}) }, y:{ grid:{color:c.grid, drawTicks:false}, ticks:{color:c.text}, beginAtZero:true, grace:'25%' } }) })
   });
 }
 function renderCharterTable(){
@@ -1001,8 +1034,17 @@ function buildTotalSavingsChart(){
   tsOpts.plugins.tooltip.callbacks = {
     footer: (items) => { const sum = items.reduce((s,it)=>s+it.parsed.x, 0); return '합계: ' + fmtWon(sum*1e6); }
   };
+  const tsTot = [cs["2025"].total/1e6, cs["2026"].total/1e6];
+  tsOpts.layout = {padding:{right:120}};
   makeChart("chartTotalSavings", {
     type:'bar',
+    plugins:[annoPlugin('tsTotals', (ch, ctx)=>{
+      ch.getDatasetMeta(1).data.forEach((el,i)=>{
+        const x = Math.max(el.x, el.base) + 8; ctx.textAlign='left'; ctx.textBaseline='middle';
+        ctx.fillStyle = c.strong; ctx.font = ANNO_FONT(700,11.5); const t = (tsTot[i]/100).toFixed(1)+'억'; ctx.fillText(t, x, el.y - (i?7:0));
+        if(i){ const d = deltaText(tsTot[1], tsTot[0]); ctx.font = ANNO_FONT(600,10.5); ctx.fillStyle = d.up?c.green:c.pink; ctx.fillText(d.txt+' 전년 대비', x, el.y+8); }
+      });
+    })],
     data:{ labels:['2025년 (연간 합계)','2026년 (연간 합계)'], datasets:[
       barDS('메가트러스트(절감액)', [cs["2025"].mt/1e6, cs["2026"].mt/1e6], c.blue, c.blueFill, {stack:'s'}),
       barDS('메가패션(성과금)', [cs["2025"].mepa/1e6, cs["2026"].mepa/1e6], c.green, c.greenFill, {stack:'s'}),
@@ -1032,14 +1074,31 @@ function buildMtCharts(){
     }) })
   });
 
+  const m25 = DATA.mt_savings["2025"];
+  let acc = 0; const cumEok = savedAmount.map(v=> +((acc += v)/100).toFixed(2));
+  const ref25 = m25.total.saved_amount/1e8;
+  const lastIdx = (()=>{ let k = m26.billed.length-1; while(k>0 && !m26.billed[k]) k--; return k; })();
+  const y1Max = Math.ceil(Math.max(...cumEok, ref25)*1.15/4)*4;
+  const yMaxL = Math.ceil(Math.max(...savedAmount)*1.05/4/25)*25*4;
+  const negRatio = Math.max(0.25, Math.ceil(Math.max(-Math.min(...savedAmount)/yMaxL, -Math.min(...cumEok)/y1Max, 0)*4)/4);
   makeChart("chartMtAmount", {
-    type:'line',
+    type:'bar',
+    plugins:[annoPlugin('mtAnno', (ch, ctx)=>{
+      refLine(ch, ctx, 'y1', ref25, c.faint, '2025 연간 '+ref25.toFixed(1)+'억');
+      const p = ch.getDatasetMeta(1).data[lastIdx]; const d = deltaText(cumEok[lastIdx]*1e8, m25.total.saved_amount);
+      ctx.font = ANNO_FONT(700,12); ctx.fillStyle = c.blue; ctx.textAlign='right'; ctx.textBaseline='bottom';
+      ctx.fillText(cumEok[lastIdx].toFixed(1)+'억 ('+d.txt.replace('▲ ','').replace('▼ ','')+')', p.x-6, p.y-6);
+      ctx.font = ANNO_FONT(500,10); ctx.fillStyle = c.pink; ctx.textAlign='center'; ctx.textBaseline='top';
+      ch.getDatasetMeta(0).data.forEach((el,i)=>{ if(savedAmount[i] < 0) ctx.fillText('초과사용', el.x, Math.max(el.y, el.base)+3); });
+    })],
     data:{ labels, datasets:[
-      {label:'절감액(백만원)', data: savedAmount, borderColor:c.green, backgroundColor:c.greenFill, tension:0, pointRadius:2, borderWidth:2, fill:true},
+      barDS('월 절감액(백만원)', savedAmount, savedAmount.map(v=>v<0?c.pink:c.green), savedAmount.map(v=>v<0?c.pinkFill:c.greenFill), {yAxisID:'y', order:2}),
+      {type:'line', label:'누적 절감액(억원)', data: cumEok, yAxisID:'y1', borderColor:c.blue, backgroundColor:c.blue, tension:0, borderWidth:2, pointRadius:2.5, pointBackgroundColor:cssVar('--card'), pointBorderWidth:2, order:1},
     ]},
     options: baseOptions({ scales: baseScales({
       x:{ grid:{display:true, color:c.grid, drawTicks:false}, ticks:Object.assign({color:c.text}, NO_ROTATE) },
-      y:{ ticks:{color:c.text, callback:(v)=>v.toLocaleString()+'백만'} }
+      y:{ position:'left', min:-yMaxL*negRatio, max:yMaxL, grid:{color:c.grid, drawTicks:false}, ticks:{color:c.text, stepSize:yMaxL/4, callback:(v)=>v.toLocaleString()+'백만'} },
+      y1:{ position:'right', min:-y1Max*negRatio, max:y1Max, grid:{display:false}, ticks:{color:c.text, stepSize:y1Max/4, callback:(v)=>v+'억'} }
     }) })
   });
 }
@@ -1106,15 +1165,29 @@ function renderMepaCompareStrip(){
 }
 function buildMepaChart(){
   const c = chartColors();
-  const D = DATA.mepa_savings.y2026;
+  const D = DATA.mepa_savings.y2026, y25 = DATA.mepa_savings.y2025.total_amount/1e6;
+  const exp = D.initial_forecast_amount/1e6, conf = D.actual_amount/1e6, exc = D.excluded_amount/1e6;
+  const pctGap = ((conf-exp)/exp*100).toFixed(1);
+  const lbl = [exp.toFixed(1), '−'+exc.toFixed(1)+' ('+pctGap.replace('-','−')+'%)', conf.toFixed(1), y25.toFixed(1)];
   makeChart("chartMepa", {
     type:'bar',
-    data:{ labels:[`확정 (${D.actual_voy}항차)`, `제외 (${D.excluded_voy}항차·변압기 고장)`, `당초 예상 (${D.initial_forecast_voy}항차)`], datasets:[
-      {label:'성과금(백만원)', data:[D.actual_amount/1e6, D.excluded_amount/1e6, D.initial_forecast_amount/1e6], backgroundColor:[c.greenFill, c.pinkFill, c.blueFill], borderColor:[c.green,c.pink,c.blue], borderWidth:1.5, borderRadius:4, borderSkipped:false},
+    plugins:[annoPlugin('mepaWf', (ch, ctx)=>{
+      const m = ch.getDatasetMeta(0).data, sy = ch.scales.y;
+      ctx.font = ANNO_FONT(600,11); ctx.textAlign='center'; ctx.textBaseline='bottom';
+      m.forEach((e,i)=>{ ctx.fillStyle = i===1 ? c.pink : c.strong; ctx.fillText(lbl[i], e.x, Math.min(e.y, e.base)-4); });
+      ctx.strokeStyle = c.faint; ctx.setLineDash([3,3]); ctx.lineWidth = 1;
+      [[0,1,exp],[1,2,conf]].forEach(([a,b,v])=>{ const y = sy.getPixelForValue(v); ctx.beginPath(); ctx.moveTo(m[a].x+m[a].width/2, y); ctx.lineTo(m[b].x-m[b].width/2, y); ctx.stroke(); });
+      ctx.setLineDash([]);
+    })],
+    data:{ labels:[[`당초 예상`,`(${D.initial_forecast_voy}항차)`], [`변압기 고장 제외`,`(${D.excluded_range})`], [`확정`,`(${D.actual_voy}항차)`], [`2025 실적`,`(참고)`]], datasets:[
+      {label:'성과금(백만원)', data:[[0,exp],[conf,exp],[0,conf],[0,y25]],
+       backgroundColor:[c.blueFill, hatchPattern(c.pink), c.greenFill, 'transparent'], borderColor:[c.blue, c.pink, c.green, c.faint],
+       borderWidth:1.5, borderRadius:3, borderSkipped:false},
     ]},
-    options: baseOptions({ plugins:{legend:{display:false}, tooltip:{backgroundColor: cssVar('--card'), titleColor: cssVar('--text'), bodyColor: cssVar('--text-dim'), borderColor: cssVar('--border'), borderWidth:1, padding:10,
-        callbacks:{label:(ctx)=> fmtWon(Math.round(ctx.parsed.y*1e6)) + (ctx.dataIndex===1?' (추정, 성과금 대상 제외)':'')}}},
-      scales: baseScales({ y:{ ticks:{color:c.text, callback:(v)=>v.toLocaleString()+'백만'} } }) })
+    options: baseOptions({ layout:{padding:{top:22}}, interaction:{mode:'nearest', intersect:true},
+      plugins:{legend:{display:false}, tooltip:{backgroundColor: cssVar('--card'), titleColor: cssVar('--text'), bodyColor: cssVar('--text-dim'), borderColor: cssVar('--border'), borderWidth:1, padding:10,
+        callbacks:{title:(it)=> [].concat(it[0].label).join(' '), label:(ctx)=>{ const r = ctx.raw; const v = Math.round((r[1]-r[0])*1e6); return (ctx.dataIndex===1?'-':'') + fmtWon(v) + (ctx.dataIndex===1?' (추정, 성과금 대상 제외)':''); }}}},
+      scales: baseScales({ x:{ grid:{display:false}, ticks:Object.assign({color:c.text}, NO_ROTATE, {autoSkip:false}) }, y:{ beginAtZero:true, grace:'8%', grid:{color:c.grid, drawTicks:false}, ticks:{color:c.text, callback:(v)=>v.toLocaleString()+'백만'} } }) })
   });
 }
 function renderMepaTable(){
