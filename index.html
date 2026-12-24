@@ -137,6 +137,8 @@ section{margin-bottom:44px; scroll-margin-top:70px;}
 .kpi-card .yoy-line{display:block;}
 
 /* summary compare cards (2025 기준 비교) */
+.notice-box{margin:14px 0 14px;padding:12px 14px;border:1px solid var(--border);border-left:3px solid var(--text-dim);border-radius:8px;background:var(--card);color:var(--text-dim);font-size:calc(13px * var(--text-scale));line-height:1.6;}
+.notice-box b{color:var(--text);}
 .compare-strip{
   display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:10px 0 18px;
 }
@@ -425,7 +427,7 @@ footer.page-foot{
   <div class="section-head">
     <p class="eyebrow">Fuel &amp; FX</p>
     <h2>유류 단가 · 환율 추이</h2>
-    <p>VLSFO · LSMGO 원/리터 단가 및 원/달러 환율의 월별 추이임 (점선 구간은 잠정 전망치)</p>
+    <p>VLSFO · LSMGO 원/리터 단가 및 원/달러 환율의 월별 추이임 (2026년 12월까지 전 구간 실측치)</p>
   </div>
   <div class="chart-grid single">
     <div class="chart-card">
@@ -435,7 +437,7 @@ footer.page-foot{
     </div>
   </div>
   <p class="footnote">출처: <a href="https://docs.google.com/spreadsheets/d/1kVC1hr6Hf81kdIj1rA-iNObXLUYaHfJBLR0wXr8EuE4/edit?gid=0#gid=0" target="_blank" rel="noopener">연간 용선료 청구 현황 (Google Sheets) — 2. 유류 사용량 및 관련 정보 · 1) 유류 단가 및 환율</a></p>
-  <p class="footnote">2026-12월 전망치 참고자료: <a href="https://shipandbunker.com/" target="_blank" rel="noopener">Ship &amp; Bunker</a>, <a href="https://www.bunkerindex.com/" target="_blank" rel="noopener">Bunker Index</a>, <a href="https://obank.kbstar.com/quics?page=C101426" target="_blank" rel="noopener">KB국민은행 환율전망</a> (2026-09-25 조회 기준, 부산항 VLSFO/MGO 현물가 및 Q4 유가·환율 전망 반영)</p>
+  <p class="footnote">유가·환율 참고자료: <a href="https://shipandbunker.com/" target="_blank" rel="noopener">Ship &amp; Bunker</a>, <a href="https://www.bunkerindex.com/" target="_blank" rel="noopener">Bunker Index</a>, <a href="https://obank.kbstar.com/quics?page=C101426" target="_blank" rel="noopener">KB국민은행 환율전망</a> (2026-09-25 조회 기준, 부산항 VLSFO/MGO 현물가 및 Q4 유가·환율 전망 반영)</p>
 </section>
 
 <section id="savings">
@@ -447,7 +449,7 @@ footer.page-foot{
 
   <div class="subsection-head">
     <h3 class="big">총 (메가트러스트 + 메가패션)</h3>
-    <p>2025년 연간 합계 대비 2026년 누적 합계 비교임 (메가트러스트: 절감액 · 메가패션: 성과금)</p>
+    <p>2025년 연간 합계 대비 2026년 연간 합계 비교임 (메가트러스트: 절감액 · 메가패션: 성과금)</p>
   </div>
   <div class="chart-grid single">
     <div class="chart-card">
@@ -486,12 +488,13 @@ footer.page-foot{
 
   <div class="subsection-head">
     <h3 class="big">메가패션 (유류 성과금)</h3>
-    <p>항차 기준 2026년 실적 · 추가 예상 유류 성과금임 (원본 시트에 월별 상세 데이터 미제공)</p>
+    <p>항차 기준 2026년 확정 유류 성과금 및 당초 예상 대비 차이임 (원본 시트에 월별 상세 데이터 미제공)</p>
   </div>
   <div class="compare-strip" id="mepaCompareStrip"></div>
+  <div class="notice-box" id="mepaNotice"></div>
   <div class="chart-grid single">
     <div class="chart-card">
-      <h3>2026년 실적 · 추가 예상 성과금</h3>
+      <h3>2026년 확정 성과금 vs 당초 예상</h3>
       <p class="desc">단위: 백만원 (항차 기준)</p>
       <div class="chart-box" style="height:240px;"><canvas id="chartMepa"></canvas></div>
     </div>
@@ -511,7 +514,7 @@ footer.page-foot{
 </main>
 
 <footer class="page-foot">
-  2026년 용선료 청구 현황 대시보드 · 데이터 출처: <a href="https://docs.google.com/spreadsheets/d/1kVC1hr6Hf81kdIj1rA-iNObXLUYaHfJBLR0wXr8EuE4/edit?gid=0#gid=0" target="_blank" rel="noopener">Google Sheets — 연간 용선료 청구 현황</a> · 갱신일 2026-11-24
+  2026년 용선료 청구 현황 대시보드 · 데이터 출처: <a href="https://docs.google.com/spreadsheets/d/1kVC1hr6Hf81kdIj1rA-iNObXLUYaHfJBLR0wXr8EuE4/edit?gid=0#gid=0" target="_blank" rel="noopener">Google Sheets — 연간 용선료 청구 현황</a> · 갱신일 2026-12-24
 </footer>
 
 <script>
@@ -534,7 +537,7 @@ footer.page-foot{
 </script>
 <script>
 /* ==== Data ==== */
-const DATA = {"meta": {"source_title": "연간 용선료 청구 현황", "source_url": "https://docs.google.com/spreadsheets/d/1kVC1hr6Hf81kdIj1rA-iNObXLUYaHfJBLR0wXr8EuE4/edit?gid=0#gid=0", "asof": "2026년 11월", "pnl_source_note": "2023~2025 실적: 2026-08-26 경영관리본부 제공 · 2026 실적예상/2027 목표: 원본 시트 2026년 11월 기준", "updated": "2026-11-24"}, "charter_by_owner": {"2025": {"한화오션": {"voy": 24, "reentry": 9, "billed": 17997769440, "fixed": 11880000000, "variable": 6117769510, "fuel": 4199164225, "opex": 1918605285, "monthly_avg": 1499814120}, "삼성중공업": {"voy": 22, "reentry": 6, "billed": 11879130000, "fixed": 8442370037, "variable": 3436766459, "fuel": 2548232033, "opex": 888534426, "monthly_avg": 989927500}, "Total": {"voy": 46, "reentry": 15, "billed": 29876899440, "fixed": 20322370037, "variable": 9554535969, "fuel": 6747396258, "opex": 2807139711, "monthly_avg": 2489741620}}, "2026": {"한화": {"voy": 24, "reentry": 20, "billed": 12964051201, "fixed": 10890000000, "variable": 2029448177, "fuel": 292540035, "opex": 1736908142, "monthly_avg": 1080337600}, "삼성": {"voy": 16, "reentry": 2, "billed": 11585444000, "fixed": 7843261270, "variable": 3742187519, "fuel": 3142669831, "opex": 599517688, "monthly_avg": 1053222182}, "Total": {"voy": 40, "reentry": 22, "billed": 24549495201, "fixed": 18733261270, "variable": 5771635696, "fuel": 3435209866, "opex": 2336425830, "monthly_avg": 2133559782}}}, "pnl": {"years": ["2023", "2024", "2025", "2026", "2027"], "revenue": [25532882629, 31406691889, 29993780492, 27489000000, 26598000000], "cogs": [14501913544, 16452654655, 14969304110, 10986000000, 9778000000], "gross_profit": [11030969085, 14954037234, 15024476382, 16503000000, 16820000000], "sga": [2798069291, 3153730463, 3727314180, 2953000000, 2919000000], "operating_income": [8232899794, 11800306771, 11297162202, 13550000000, 13901000000], "operating_margin_pct": [32, 38, 38, 49, 52], "non_operating_income": [1487602914, 1565543394, 1897426828, null, null], "non_operating_expense": [123726581, 690819315, 1106463169, null, null], "ordinary_income": [9596776127, 12675030850, 12088125861, 14044000000, 13442000000], "tax": [282904823, 221037992, 278429927, null, null], "net_income": [9313871304, 12453992858, 11809695934, null, null], "depreciation": [2378601581, 2165067121, 2021048418, null, null], "ebitda": [10611501375, 13965373892, 13318210620, 14648000000, 15000000000], "year_labels": ["2023", "2024", "2025", "2026(예상)", "2027(목표)"], "forecast_from_idx": 3}, "fuel_price": {"months": ["25-01", "25-02", "25-03", "25-04", "25-05", "25-06", "25-07", "25-08", "25-09", "25-10", "25-11", "25-12", "26-01", "26-02", "26-03", "26-04", "26-05", "26-06", "26-07", "26-08", "26-09", "26-10", "26-11", "26-12"], "vlsfo": [797, 785, 733, 790, 700, 640, 664, 682, 652, 685, 634, 593, 572, 641, 818, 1410, 1306, 1133, 1001, 1107, 1115, 1157, 1281, 1163], "lsmgo": [881, 853, 819, 867, 749, 708, 756, 819, 755, 795, 841, 815, 745, 820, 1051, 2385, 1979, 1531, 1252, 1520, 1504, 1574, 1484, 1544], "fx": [1470, 1455, 1467, 1434, 1412, 1393, 1404, 1403, 1398, 1433, 1479, 1492, 1488, 1465, 1514, 1495, 1519, 1538, 1499, 1416, 1394, 1345, 1344, 1530], "forecast_from_idx": 23, "avg": {"vlsfo": 700, "lsmgo": 800, "fx": 1440}, "note": "26-12는 원본 시트 '2026 유가 수익 시나리오' 탭의 호르무즈 사태 회복 시나리오 분석 기준 잠정치(물리·운영적 공급 복구 소요 12~24개월 가정, 27년 상반기 유가 안정화 전망 반영). 26-10~26-11은 실측치로 전환됨. 참고: shipandbunker.com, bunkerindex.com, obank.kbstar.com(KB국민은행)"}, "mt_savings": {"2025": {"months": ["25-01", "25-02", "25-03", "25-04", "25-05", "25-06", "25-07", "25-08", "25-09", "25-10", "25-11", "25-12"], "billed": [288, 303, 189, 288, 189, 288, 288, 288, 288, 189, 387, 288], "used": [207, 153, 153, 173, 115, 218, 136, 182, 128, 284, 187, 136], "saved": [81, 150, 36, 115, 73, 70, 152, 106, 160, -96, 200, 152], "saved_amount": [67770168, 123864737, 27645674, 95681474, 54076842, 46955789, 106358821, 76190168, 109728168, -68882158, 133547095, 94661526], "voy_count": [2, 2, 1, 2, 1, 2, 2, 2, 2, 1, 3, 2], "total": {"voy": 22, "billed": 3271, "used": 2072, "saved": 1199, "saved_amount": 867598305, "avg_unit_price": 723559, "avg_saved_per_voy": 55}}, "2026": {"months": ["26-01", "26-02", "26-03", "26-04", "26-05", "26-06", "26-07", "26-08", "26-09", "26-10", "26-11", "26-12"], "billed": [189, 89, 288, 288, 189, 189, 288, 288, 288, 189, 288, 0], "used": [159, 134, 153, 165, 134, 100, 200, 155, 144, 173, 95, 0], "saved": [30, -44, 135, 123, 54, 88, 88, 133, 144, 16, 193, 0], "saved_amount": [17834358, -29958316, 116500421, 182266223, 74793128, 105305030, 93012104, 155056411, 169405278, 19347691, 235023268, 0], "voy_count": [1, 0, 2, 2, 1, 1, 2, 2, 2, 1, 2, 0], "total": {"voy": 16, "billed": 2571, "used": 1611, "saved": 960, "saved_amount": 1138585597, "avg_unit_price": 1185422, "avg_saved_per_voy": 60}}}, "mt_actual_usage": {"months": ["25-01", "25-02", "25-03", "25-04", "25-05", "25-06", "25-07", "25-08", "25-09", "25-10", "25-11", "25-12"], "actual_cost": [138781680, 186016718, 69683304, 155358141, 107597871, 148285176, 148974213, 0, 0, 0, 0, 0], "billed_cost": [257153488, 266643881, 152787376, 254784422, 145616527, 206506808, 214629320, 221197646, 210973922, 143043640, 280747935, 194147068], "total": {"actual": 954697103, "billed": 2548232033, "diff": 1593534930, "ratio_pct": 37}, "note": "25-08~25-12는 소모연료비 실적 데이터 미반영 (원본 시트 기준)"}, "vessel_map": {"메가트러스트": {"2025": "삼성중공업", "2026": "삼성"}, "메가패션": {"2025": "한화오션", "2026": "한화"}}, "mepa_savings": {"y2025": {"total_amount": 150832573}, "y2026": {"actual_voy": 15, "actual_amount": 453411459, "actual_range": "63~77항차", "actual_period": "2026-01-15~2026-10-22", "recent_voy": 5, "recent_range": "78~82항차", "recent_amount": 170782358, "remaining_voy": 2, "remaining_range": "83~84항차", "remaining_amount": 71999261, "oct_fuel_unit_price": 1258098, "forecast_voy": 7, "forecast_amount": 242781619, "expected_total_voy": 22, "expected_total_amount": 696193078}, "note": "2026년 실적(15항차, 63~77항차, 집계기간 2026-01-15~2026-10-22)은 원본 시트의 유류 성과금 확정치. 수금 이후 최근 집계(78~82항차, 5항차) 170,782,358원을 더해 누적 624,193,817원이며, 예상잔여항차(83~84항차, 2항차)는 2026년 10월 SK 유류단가(₩1,258,098) 기준 추정 71,999,261원 포함해 2026년 예상 합계 696,193,078원(22항차). 상세 자료는 'MEGA PASSION 유류 소모량 분석 - 2026 R03' 또는 별도 상세 대시보드 참고"}, "combined_savings": {"2025": {"mt": 867598305, "mepa": 150832573, "total": 1018430878}, "2026": {"mt": 1138585597, "mepa": 453411459, "total": 1591997056}}};
+const DATA = {"meta": {"source_title": "연간 용선료 청구 현황", "source_url": "https://docs.google.com/spreadsheets/d/1kVC1hr6Hf81kdIj1rA-iNObXLUYaHfJBLR0wXr8EuE4/edit?gid=0#gid=0", "asof": "2026년 12월", "pnl_source_note": "2023~2025 실적: 2026-08-26 경영관리본부 제공 · 2026 실적예상/2027 목표: 원본 시트 2026년 11월 기준", "updated": "2026-12-24"}, "charter_by_owner": {"2025": {"한화오션": {"voy": 24, "reentry": 9, "billed": 17997769440, "fixed": 11880000000, "variable": 6117769510, "fuel": 4199164225, "opex": 1918605285, "monthly_avg": 1499814120}, "삼성중공업": {"voy": 22, "reentry": 6, "billed": 11879130000, "fixed": 8442370037, "variable": 3436766459, "fuel": 2548232033, "opex": 888534426, "monthly_avg": 989927500}, "Total": {"voy": 46, "reentry": 15, "billed": 29876899440, "fixed": 20322370037, "variable": 9554535969, "fuel": 6747396258, "opex": 2807139711, "monthly_avg": 2489741620}}, "2026": {"한화": {"voy": 26, "reentry": 23, "billed": 14284873200, "fixed": 11880000000, "variable": 2404873263, "fuel": 292540035, "opex": 2112333228, "monthly_avg": 1190406100}, "삼성": {"voy": 18, "reentry": 3, "billed": 12685382000, "fixed": 8510782244, "variable": 4174605501, "fuel": 3463343727, "opex": 711261774, "monthly_avg": 1057115167}, "Total": {"voy": 44, "reentry": 26, "billed": 26970255200, "fixed": 20390782244, "variable": 6579478764, "fuel": 3755883762, "opex": 2823595002, "monthly_avg": 2247521267}}}, "pnl": {"years": ["2023", "2024", "2025", "2026", "2027"], "revenue": [25532882629, 31406691889, 29993780492, 27489000000, 26598000000], "cogs": [14501913544, 16452654655, 14969304110, 10986000000, 9778000000], "gross_profit": [11030969085, 14954037234, 15024476382, 16503000000, 16820000000], "sga": [2798069291, 3153730463, 3727314180, 2953000000, 2919000000], "operating_income": [8232899794, 11800306771, 11297162202, 13550000000, 13901000000], "operating_margin_pct": [32, 38, 38, 49, 52], "non_operating_income": [1487602914, 1565543394, 1897426828, null, null], "non_operating_expense": [123726581, 690819315, 1106463169, null, null], "ordinary_income": [9596776127, 12675030850, 12088125861, 14044000000, 13442000000], "tax": [282904823, 221037992, 278429927, null, null], "net_income": [9313871304, 12453992858, 11809695934, null, null], "depreciation": [2378601581, 2165067121, 2021048418, null, null], "ebitda": [10611501375, 13965373892, 13318210620, 14648000000, 15000000000], "year_labels": ["2023", "2024", "2025", "2026(예상)", "2027(목표)"], "forecast_from_idx": 3}, "fuel_price": {"months": ["25-01", "25-02", "25-03", "25-04", "25-05", "25-06", "25-07", "25-08", "25-09", "25-10", "25-11", "25-12", "26-01", "26-02", "26-03", "26-04", "26-05", "26-06", "26-07", "26-08", "26-09", "26-10", "26-11", "26-12"], "vlsfo": [797, 785, 733, 790, 700, 640, 664, 682, 652, 685, 634, 593, 572, 641, 818, 1410, 1306, 1133, 1001, 1107, 1115, 1157, 1281, 988], "lsmgo": [881, 853, 819, 867, 749, 708, 756, 819, 755, 795, 841, 815, 745, 820, 1051, 2385, 1979, 1531, 1252, 1520, 1504, 1574, 1484, 1197], "fx": [1470, 1455, 1467, 1434, 1412, 1393, 1404, 1403, 1398, 1433, 1479, 1492, 1488, 1465, 1514, 1495, 1519, 1538, 1499, 1416, 1394, 1345, 1344, 1363], "forecast_from_idx": 24, "avg": {"vlsfo": 700, "lsmgo": 800, "fx": 1440}, "note": "26-12 포함 전 구간 실측치임(원본 시트 2. 1) 유류 단가 및 환율 기준). 참고: shipandbunker.com, bunkerindex.com, obank.kbstar.com(KB국민은행)"}, "mt_savings": {"2025": {"months": ["25-01", "25-02", "25-03", "25-04", "25-05", "25-06", "25-07", "25-08", "25-09", "25-10", "25-11", "25-12"], "billed": [288, 303, 189, 288, 189, 288, 288, 288, 288, 189, 387, 288], "used": [207, 153, 153, 173, 115, 218, 136, 182, 128, 284, 187, 136], "saved": [81, 150, 36, 115, 73, 70, 152, 106, 160, -96, 200, 152], "saved_amount": [67770168, 123864737, 27645674, 95681474, 54076842, 46955789, 106358821, 76190168, 109728168, -68882158, 133547095, 94661526], "voy_count": [2, 2, 1, 2, 1, 2, 2, 2, 2, 1, 3, 2], "total": {"voy": 22, "billed": 3271, "used": 2072, "saved": 1199, "saved_amount": 867598305, "avg_unit_price": 723559, "avg_saved_per_voy": 55}}, "2026": {"months": ["26-01", "26-02", "26-03", "26-04", "26-05", "26-06", "26-07", "26-08", "26-09", "26-10", "26-11", "26-12"], "billed": [189, 89, 288, 288, 189, 189, 288, 288, 288, 189, 288, 288], "used": [159, 134, 153, 165, 134, 100, 200, 155, 144, 173, 161, 168], "saved": [30, -44, 135, 123, 54, 88, 88, 133, 144, 16, 127, 120], "saved_amount": [17834358, -29958316, 116500421, 182266223, 74793128, 105305030, 93012104, 155056411, 169405278, 19347691, 155037382, 146533170], "voy_count": [1, 0, 2, 2, 1, 1, 2, 2, 2, 1, 2, 2], "total": {"voy": 18, "billed": 2859, "used": 1844, "saved": 1015, "saved_amount": 1205132880, "avg_unit_price": 1187194, "avg_saved_per_voy": 56}}}, "mt_actual_usage": {"months": ["25-01", "25-02", "25-03", "25-04", "25-05", "25-06", "25-07", "25-08", "25-09", "25-10", "25-11", "25-12"], "actual_cost": [138781680, 186016718, 69683304, 155358141, 107597871, 148285176, 148974213, 0, 0, 0, 0, 0], "billed_cost": [257153488, 266643881, 152787376, 254784422, 145616527, 206506808, 214629320, 221197646, 210973922, 143043640, 280747935, 194147068], "total": {"actual": 954697103, "billed": 2548232033, "diff": 1593534930, "ratio_pct": 37}, "note": "25-08~25-12는 소모연료비 실적 데이터 미반영 (원본 시트 기준)"}, "vessel_map": {"메가트러스트": {"2025": "삼성중공업", "2026": "삼성"}, "메가패션": {"2025": "한화오션", "2026": "한화"}}, "mepa_savings": {"y2025": {"total_amount": 150832573}, "y2026": {"confirmed": true, "actual_voy": 20, "actual_amount": 624193817, "actual_range": "63~82항차", "actual_period": "2026-01-15~2026-11-20", "excluded_voy": 2, "excluded_range": "83~84항차", "excluded_amount": 71999261, "initial_forecast_voy": 22, "initial_forecast_amount": 696193078, "excluded_reason": "선박 변압기 고장으로 용선주 유류 성과금 대상 항차에서 제외됨 (추후 용선주와 논의 예정)"}, "note": "2026년 메가패션 유류 성과금 확정: 20항차(63~82항차, 집계기간 2026-01-15~2026-11-20) 624,193,817원. 당초 예상 22항차 696,193,078원(약 7억) 대비 2항차분(83~84항차, 추정 71,999,261원)이 선박 변압기 고장으로 성과금 대상 항차에서 제외됨. 추후 논의 예정. 상세 자료는 'MEGA PASSION 유류 소모량 분석 - 2026 R03' 또는 별도 상세 대시보드 참고"}, "combined_savings": {"2025": {"mt": 867598305, "mepa": 150832573, "total": 1018430878}, "2026": {"mt": 1205132880, "mepa": 624193817, "total": 1829326697}}};
 </script>
 <script>
 (function(){
@@ -771,7 +774,7 @@ function renderKpis(){
   const mepa25 = D.mepa_savings.y2025.total_amount;
   const mepa26 = D.mepa_savings.y2026.actual_amount;
 
-  $("#asofNote").textContent = D.meta.asof + " 기준 데이터임 (2026년 수치는 누적 기준, 전년 동기 아닌 전년 연간 합계와 비교함)";
+  $("#asofNote").textContent = D.meta.asof + " 기준 데이터임 (2026년 수치는 12월 청구분까지 반영한 연간 기준, 전년 연간 합계와 비교함)";
 
   const billedYoy = yoy(c2026.billed, c2025.billed);
   const voyYoy = yoy(c2026.voy, c2025.voy);
@@ -782,7 +785,7 @@ function renderKpis(){
     {label:"2026년 누적 청구 금액", value: fmtEok(c2026.billed), sub: yoySpan(billedYoy.pct, fmtWonSigned(billedYoy.diff)) + `<span class="yoy-line">전년 대비 · ${fmtWon(c2025.billed)}(2025) 기준</span>`},
     {label:"2026년 누적 항차 수", value: c2026.voy + "항차", sub: yoySpan(voyYoy.pct, (voyYoy.diff>=0?"+":"")+voyYoy.diff+"항차") + `<span class="yoy-line">전년 대비 · 2025년 ${c2025.voy}항차 기준</span>`},
     {label:"2026년 METR 누적 유류 절감액", value: fmtEok(mt26.saved_amount), sub: yoySpan(mtYoy.pct, fmtWonSigned(mtYoy.diff)) + `<span class="yoy-line">전년 대비 · 2025년 ${fmtWon(mt25.saved_amount)} 기준</span>`},
-    {label:"2026년 MEPA 누적 유류 성과금", value: fmtEok(mepa26), sub: yoySpan(mepaYoy.pct, fmtWonSigned(mepaYoy.diff)) + `<span class="yoy-line">전년 대비 · 2025년 ${fmtWon(mepa25)} 기준</span>`},
+    {label:"2026년 MEPA 유류 성과금 (확정)", value: fmtEok(mepa26), sub: yoySpan(mepaYoy.pct, fmtWonSigned(mepaYoy.diff)) + `<span class="yoy-line">전년 대비 · 2025년 ${fmtWon(mepa25)} 기준</span>`},
   ];
   const grid = $("#kpiGrid"); grid.innerHTML = "";
   items.forEach(it=>{
@@ -1000,7 +1003,7 @@ function buildTotalSavingsChart(){
   };
   makeChart("chartTotalSavings", {
     type:'bar',
-    data:{ labels:['2025년 (연간 합계)','2026년 (누적)'], datasets:[
+    data:{ labels:['2025년 (연간 합계)','2026년 (연간 합계)'], datasets:[
       barDS('메가트러스트(절감액)', [cs["2025"].mt/1e6, cs["2026"].mt/1e6], c.blue, c.blueFill, {stack:'s'}),
       barDS('메가패션(성과금)', [cs["2025"].mepa/1e6, cs["2026"].mepa/1e6], c.green, c.greenFill, {stack:'s'}),
     ]},
@@ -1081,11 +1084,12 @@ function renderMtSavingsTable(){
 
 /* ---- MEPA savings (메가패션) ---- */
 function renderMepaCompareStrip(){
-  const D = DATA.mepa_savings;
-  const y = yoy(D.y2026.actual_amount, D.y2025.total_amount);
+  const D = DATA.mepa_savings, Y = D.y2026;
+  const y = yoy(Y.actual_amount, D.y2025.total_amount);
+  const gap = Y.actual_amount - Y.initial_forecast_amount;
   const items = [
     {lbl:"2025년 총 성과금 (연간)", val: fmtWon(D.y2025.total_amount), sub2: "-"},
-    {lbl:"2026년 누적 성과금 (실적)", val: fmtWon(D.y2026.actual_amount), sub2: D.y2026.actual_voy+"항차"},
+    {lbl:"2026년 성과금 (확정)", val: fmtWon(Y.actual_amount), sub2: Y.actual_voy+"항차 ("+Y.actual_range+") · 당초 예상 대비 "+fmtWonSigned(gap)},
     {lbl:"전년 대비", val: (y.pct>=0?"+":"")+y.pct.toFixed(1)+"%", sub2: fmtWonSigned(y.diff)},
   ];
   const wrap = $("#mepaCompareStrip"); wrap.innerHTML = "";
@@ -1096,27 +1100,31 @@ function renderMepaCompareStrip(){
     card.appendChild(el("div",{class:"sub2"}, it.sub2));
     wrap.appendChild(card);
   });
+  const pct = (gap/Y.initial_forecast_amount*100).toFixed(1);
+  $("#mepaNotice").innerHTML = `<b>2026년 유류 성과금 확정</b> — ${fmtWon(Y.actual_amount)}(약 ${(Y.actual_amount/1e8).toFixed(2)}억), 당초 예상 ${fmtWon(Y.initial_forecast_amount)}(약 7억) 대비 ${fmtWon(-gap)}(${Math.abs(pct)}%) 감소함.<br>`+
+    `<b>주요 원인</b>: ${Y.excluded_range}(${Y.excluded_voy}항차분) ${Y.excluded_reason}`;
 }
 function buildMepaChart(){
   const c = chartColors();
   const D = DATA.mepa_savings.y2026;
   makeChart("chartMepa", {
     type:'bar',
-    data:{ labels:[`실적 (${D.actual_voy}항차)`, `추가 예상 (${D.forecast_voy}항차)`, `2026년 예상 합계 (${D.expected_total_voy}항차)`], datasets:[
-      {label:'성과금(백만원)', data:[D.actual_amount/1e6, D.forecast_amount/1e6, D.expected_total_amount/1e6], backgroundColor:[c.greenFill, c.blueFill, c.blueFill], borderColor:[c.green,c.blue,c.blue], borderWidth:1.5, borderRadius:4},
+    data:{ labels:[`확정 (${D.actual_voy}항차)`, `제외 (${D.excluded_voy}항차·변압기 고장)`, `당초 예상 (${D.initial_forecast_voy}항차)`], datasets:[
+      {label:'성과금(백만원)', data:[D.actual_amount/1e6, D.excluded_amount/1e6, D.initial_forecast_amount/1e6], backgroundColor:[c.greenFill, c.pinkFill, c.blueFill], borderColor:[c.green,c.pink,c.blue], borderWidth:1.5, borderRadius:4, borderSkipped:false},
     ]},
-    options: baseOptions({ plugins:{legend:{display:false}, tooltip:{backgroundColor: cssVar('--card'), titleColor: cssVar('--text'), bodyColor: cssVar('--text-dim'), borderColor: cssVar('--border'), borderWidth:1, padding:10}},
+    options: baseOptions({ plugins:{legend:{display:false}, tooltip:{backgroundColor: cssVar('--card'), titleColor: cssVar('--text'), bodyColor: cssVar('--text-dim'), borderColor: cssVar('--border'), borderWidth:1, padding:10,
+        callbacks:{label:(ctx)=> fmtWon(Math.round(ctx.parsed.y*1e6)) + (ctx.dataIndex===1?' (추정, 성과금 대상 제외)':'')}}},
       scales: baseScales({ y:{ ticks:{color:c.text, callback:(v)=>v.toLocaleString()+'백만'} } }) })
   });
 }
 function renderMepaTable(){
-  const D = DATA.mepa_savings;
-  const thead = "<thead><tr><th class='left'>구분</th><th>항차</th><th>성과금</th></tr></thead>";
+  const D = DATA.mepa_savings, Y = D.y2026;
+  const thead = "<thead><tr><th class='left'>구분</th><th>항차</th><th>성과금</th><th class='left'>비고</th></tr></thead>";
   let tbody = "<tbody>";
-  tbody += `<tr><td class="left" data-label="구분">2026년 실적</td><td data-label="항차">${D.y2026.actual_voy}</td><td data-label="성과금">${fmtWon(D.y2026.actual_amount)}</td></tr>`;
-  tbody += `<tr><td class="left" data-label="구분">2026년 추가 예상</td><td data-label="항차">${D.y2026.forecast_voy}</td><td data-label="성과금">${fmtWon(D.y2026.forecast_amount)}</td></tr>`;
-  tbody += `<tr class="total-row"><td class="left" data-label="구분">2026년 예상 합계</td><td data-label="항차">${D.y2026.expected_total_voy}</td><td data-label="성과금">${fmtWon(D.y2026.expected_total_amount)}</td></tr>`;
-  tbody += `<tr><td class="left" data-label="구분">2025년 합계 (참고)</td><td data-label="항차">-</td><td data-label="성과금">${fmtWon(D.y2025.total_amount)}</td></tr>`;
+  tbody += `<tr class="total-row"><td class="left" data-label="구분">2026년 확정</td><td data-label="항차">${Y.actual_voy} (${Y.actual_range})</td><td data-label="성과금">${fmtWon(Y.actual_amount)}</td><td class="left" data-label="비고">집계 ${Y.actual_period}</td></tr>`;
+  tbody += `<tr><td class="left" data-label="구분">성과금 대상 제외</td><td data-label="항차">${Y.excluded_voy} (${Y.excluded_range})</td><td data-label="성과금">${fmtWon(Y.excluded_amount)} (추정)</td><td class="left" data-label="비고">${Y.excluded_reason}</td></tr>`;
+  tbody += `<tr><td class="left" data-label="구분">2026년 당초 예상</td><td data-label="항차">${Y.initial_forecast_voy}</td><td data-label="성과금">${fmtWon(Y.initial_forecast_amount)}</td><td class="left" data-label="비고">제외분 추정은 2026년 10월 SK 유류단가 기준</td></tr>`;
+  tbody += `<tr><td class="left" data-label="구분">2025년 합계 (참고)</td><td data-label="항차">-</td><td data-label="성과금">${fmtWon(D.y2025.total_amount)}</td><td class="left" data-label="비고">-</td></tr>`;
   tbody += "</tbody>";
   $("#tableMepa").innerHTML = thead + tbody;
 }
